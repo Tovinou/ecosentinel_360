@@ -1,10 +1,6 @@
-cmake_minimum_required(VERSION 3.5)
+cmake_minimum_required(VERSION 3.16)
 
-# Set project version
-set(PROJECT_VER "1.0.0")
-
-# Include ESP-IDF project configuration
+set(__CHECK_GIT_REVISION_DISABLE 1)  # Prevent Git head-ref errors
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
 
-# Set project name and version
-project(ecosentinel_360 VERSION ${PROJECT_VER}) 
+project(ecosentinel_360)

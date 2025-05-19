@@ -1,5 +1,5 @@
 idf_component_register(
-    SRCS 
+    SRCS
         "main.c"
         "motion_detection.c"
         "environmental.c"
@@ -17,7 +17,7 @@ idf_component_register(
         "solar_power.c"
     INCLUDE_DIRS 
         "."
-        "${CMAKE_SOURCE_DIR}/include"
+        "../include"
     REQUIRES 
         nvs_flash
         esp_wifi
@@ -38,4 +38,4 @@ idf_component_register(
         esp_psram
         esp_ringbuf
         esp_serial_slave_link
-) 
+)
