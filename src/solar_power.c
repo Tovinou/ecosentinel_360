@@ -24,7 +24,6 @@ static float optimal_duty_cycle = 0.5f;
 static bool init_solar_adc(void);
 static bool init_pwm_controller(void);
 static void update_mppt(void);
-static uint32_t get_current_ms(void);
 
 /* Initialize solar power management */
 bool solar_power_init(void) {
@@ -99,12 +98,14 @@ void update_solar_charging(void) {
 
 /* Initialize ADC for solar panel monitoring */
 static bool init_solar_adc(void) {
-    return adc_config(SOLAR_ADC_CHANNEL, ADC_WIDTH_12Bit, ADC_ATTEN_11db);
+    // Already configured with adc1_config_* above
+    return true;
 }
 
 /* Initialize PWM controller for MPPT */
 static bool init_pwm_controller(void) {
-    return pwm_init(1000, 8);
+    // Already configured with ledc_* above
+    return true;
 }
 
 /* Maximum Power Point Tracking algorithm */
@@ -140,7 +141,3 @@ static void update_mppt(void) {
     last_voltage = current_voltage;
 }
 
-/* Get current time in milliseconds */
-static uint32_t get_current_ms(void) {
-    return (uint32_t)(esp_timer_get_time() / 1000);
-}

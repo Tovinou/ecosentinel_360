@@ -1,4 +1,5 @@
 #include "ecosentinel.h"
+#include "wifi_manager.h"
 #include <stdio.h>
 #include <string.h>
 #include "esp_wifi.h"
@@ -15,13 +16,7 @@
 #define RETRY_DELAY_MS 5000
 #define CONNECTION_TIMEOUT_MS 30000
 
-/* WiFi Status */
-typedef enum {
-    WIFI_STATUS_DISCONNECTED,
-    WIFI_STATUS_CONNECTING,
-    WIFI_STATUS_CONNECTED,
-    WIFI_STATUS_ERROR
-} wifi_status_t;
+/* WiFi Status enum declared in wifi_manager.h */
 
 /* Static Variables */
 static wifi_status_t current_status = WIFI_STATUS_DISCONNECTED;
@@ -37,7 +32,6 @@ static EventGroupHandle_t wifi_event_group;
 /* Local Function Prototypes */
 static void wifi_event_handler(void* arg, esp_event_base_t event_base,
                              int32_t event_id, void* event_data);
-static uint32_t get_current_ms(void);
 
 /* Initialize WiFi Module */
 bool wifi_init(void) {
@@ -75,36 +69,40 @@ bool wifi_init(void) {
 }
 
 /* Connect to WiFi Network */
-bool wifi_connect(void) {
-    if (!wifi_initialized || current_ssid[0] == '\0') {
+bool wifi_connect(const char* ssid, const char* password) {
+    if (!wifi_initialized) {
         return false;
     }
-    
+
+    if (!wifi_set_credentials(ssid, password)) {
+        return false;
+    }
+
     uint32_t current_time = get_current_ms();
     if (current_time - last_connection_attempt < RETRY_DELAY_MS) {
         return false;
     }
-    
+
     last_connection_attempt = current_time;
     current_status = WIFI_STATUS_CONNECTING;
-    
+
     // Configure WiFi
     wifi_config_t wifi_config = {0};
     strncpy((char*)wifi_config.sta.ssid, current_ssid, sizeof(wifi_config.sta.ssid));
     strncpy((char*)wifi_config.sta.password, current_password, sizeof(wifi_config.sta.password));
-    
+
     // Start WiFi connection
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wifi_config));
     ESP_ERROR_CHECK(esp_wifi_start());
     ESP_ERROR_CHECK(esp_wifi_connect());
-    
+
     // Wait for connection with timeout
     EventBits_t bits = xEventGroupWaitBits(wifi_event_group,
                                           WIFI_CONNECTED_BIT | WIFI_FAIL_BIT,
                                           pdFALSE,
                                           pdFALSE,
                                           CONNECTION_TIMEOUT_MS / portTICK_PERIOD_MS);
-    
+
     if (bits & WIFI_CONNECTED_BIT) {
         current_status = WIFI_STATUS_CONNECTED;
         connection_retry_count = 0;
@@ -115,7 +113,7 @@ bool wifi_connect(void) {
         ESP_LOGE("WIFI", "Failed to connect to WiFi network");
         return false;
     }
-    
+
     return false;
 }
 
@@ -150,7 +148,7 @@ bool wifi_update(void) {
         // Attempt reconnection after delay
         if (current_time - last_connection_attempt >= RETRY_DELAY_MS) {
             ESP_LOGI("WIFI", "Attempting to reconnect to WiFi...");
-            wifi_connect();
+            wifi_connect(current_ssid, current_password);
         }
     }
     
@@ -188,22 +186,19 @@ static void wifi_event_handler(void* arg, esp_event_base_t event_base,
 }
 
 /* Get Current Time in Milliseconds */
-static uint32_t get_current_ms(void) {
-    return (uint32_t)(esp_timer_get_time() / 1000);
-}
 
 /* Set WiFi credentials */
 bool wifi_set_credentials(const char* ssid, const char* password) {
     if (!ssid || !password) {
         return false;
     }
-    
+
     strncpy(current_ssid, ssid, MAX_SSID_LENGTH - 1);
     current_ssid[MAX_SSID_LENGTH - 1] = '\0';
-    
+
     strncpy(current_password, password, MAX_PASSWORD_LENGTH - 1);
     current_password[MAX_PASSWORD_LENGTH - 1] = '\0';
-    
+
     return true;
 }
 

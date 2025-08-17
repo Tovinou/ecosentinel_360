@@ -26,7 +26,6 @@ static uint32_t last_sample_time = 0;
 /* Local Function Prototypes */
 static float calculate_sound_level(const int16_t* buffer, size_t size);
 static bool calibrate_sound_sensor(void);
-static uint32_t get_current_ms(void);
 static void local_delay(uint32_t ms);
 
 /* Initialize Sound Detection */
@@ -119,7 +118,7 @@ int16_t read_sound_level(void) {
     float db_level = calculate_sound_level(sound_buffer, samples_read);
     
     // Update last sample time
-    last_sample_time = get_current_ms();
+    last_sample_time = (uint32_t)(esp_timer_get_time() / 1000);
     
     // Convert to integer representation
     return (int16_t)roundf(db_level);
@@ -209,10 +208,6 @@ static bool calibrate_sound_sensor(void) {
     return true;
 }
 
-/* Get Current Time in Milliseconds */
-static uint32_t get_current_ms(void) {
-    return (uint32_t)(esp_timer_get_time() / 1000);
-}
 
 /* Simple Delay Function */
 static void local_delay(uint32_t ms) {
@@ -245,7 +240,7 @@ int16_t get_last_sound_level(void) {
     }
     
     // If it's been too long since the last sample, take a new reading
-    uint32_t current_time = get_current_ms();
+    uint32_t current_time = (uint32_t)(esp_timer_get_time() / 1000);
     if (current_time - last_sample_time > 5000) { // 5 seconds
         return read_sound_level();
     }

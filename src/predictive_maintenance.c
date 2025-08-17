@@ -18,14 +18,7 @@ typedef struct {
     uint16_t current_index;
 } sensor_history_t;
 
-/* Component Health Structure */
-typedef struct {
-    char component_name[32];
-    float health_score;
-    float failure_probability;
-    bool maintenance_required;
-    time_t estimated_maintenance_time;
-} component_health_t;
+/* Component health struct is defined in ecosentinel.h */
 
 /* Static variables */
 static sensor_history_t sensor_history;
@@ -39,7 +32,6 @@ static bool analyze_sensor_trends(void);
 static float calculate_health_score(const char* component);
 static bool predict_failures(void);
 static void update_maintenance_schedule(void);
-static uint32_t get_current_ms(void);
 
 /* Initialize predictive maintenance system */
 bool predictive_maintenance_init(void) {
@@ -141,7 +133,7 @@ static float calculate_health_score(const char* component) {
     }
     else if (strcmp(component, "Solar Panel") == 0) {
         // Check charging efficiency
-        float avg_charging_current = get_charging_current();
+float avg_charging_current = get_charging_current();
         float solar_voltage = get_solar_voltage();
         
         if (solar_voltage > 0.0f && avg_charging_current < 0.1f) {
@@ -199,22 +191,6 @@ static void update_maintenance_schedule(void) {
     }
 }
 
-/* Get current time in milliseconds */
-static uint32_t get_current_ms(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-}
+/* Use global get_current_ms() from ecosentinel.h */
 
-/* Stub functions for solar power monitoring */
-static float get_charging_current(void) {
-    // TODO: Implement actual current measurement
-    // This is a placeholder implementation
-    return 0.5f;  // Return a default value of 0.5A
-}
-
-static float get_solar_voltage(void) {
-    // TODO: Implement actual voltage measurement
-    // This is a placeholder implementation
-    return 12.0f;  // Return a default value of 12V
-}
+/* Rely on solar_power.c global functions instead of local stubs */

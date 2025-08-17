@@ -36,11 +36,12 @@ static void on_message(const char* topic, const char* message);
 static bool format_sensor_data(const sensor_data_t* data);
 static bool format_maintenance_data(const component_health_t* health);
 static bool format_location_data(float latitude, float longitude);
-static uint32_t get_current_ms(void);
 
 /* Initialize MQTT Client */
-bool mqtt_connect(void) {
-    // TODO: Implement MQTT connection
+bool mqtt_connect(const char* host, int port) {
+    (void)host;
+    (void)port;
+    // TODO: Implement MQTT connection using host and port
     mqtt_connected = true;
     return true;
 }
@@ -176,18 +177,16 @@ static bool format_location_data(float latitude, float longitude) {
     return true;
 }
 
-/* Get Current Time in Milliseconds */
-static uint32_t get_current_ms(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-}
-
 bool receive_commands_from_cloud(void) {
     if (!mqtt_connected) {
         return false;
     }
-    
+
     // TODO: Implement MQTT command receiving
     return true;
+}
+
+/* Compatibility wrapper matching main.c */
+bool mqtt_publish_data(const sensor_data_t* data) {
+    return send_data_to_cloud(data);
 }

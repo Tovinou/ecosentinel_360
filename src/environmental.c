@@ -7,8 +7,6 @@
 /* Local definitions */
 #define TEMP_READ_INTERVAL_MS 60000  // Read temperature every minute
 #define RELAY_COOLDOWN_MS 300000     // 5 minutes minimum between relay switches
-#define TEMP_HIGH_THRESHOLD 30.0f
-#define HUMIDITY_HIGH_THRESHOLD 80.0f
 
 /* Static variables */
 static uint32_t last_temp_read = 0;
@@ -16,7 +14,6 @@ static uint32_t last_relay_switch = 0;
 static bool relay_state = false;
 
 /* Local function prototypes */
-static uint32_t get_current_ms(void);
 static void update_relay_state(float temperature, float humidity);
 static bool dht22_init(void);
 static bool relay_init(void);
@@ -61,13 +58,6 @@ void update_relay_state(float temperature, float humidity) {
     } else {
         relay_deactivate();
     }
-}
-
-/* Get current time in milliseconds */
-static uint32_t get_current_ms(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
 }
 
 /* Implementation of helper functions */

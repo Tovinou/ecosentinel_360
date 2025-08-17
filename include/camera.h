@@ -2,6 +2,8 @@
 #define CAMERA_H
 
 #include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
 
 /* Camera Configuration */
 #define CAMERA_RESOLUTION_WIDTH 640
@@ -18,9 +20,9 @@ bool camera_init(void);
 
 /**
  * Capture a frame from the camera
- * @return true if frame captured successfully, false otherwise
+ * @return pointer to frame buffer if captured successfully, NULL otherwise
  */
-bool camera_capture_frame(void);
+uint8_t* capture_camera_frame(void);
 
 /**
  * Clean up camera resources

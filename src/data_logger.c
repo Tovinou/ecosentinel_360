@@ -20,7 +20,6 @@ static uint32_t last_sync_time = 0;
 static bool create_log_directory(void);
 static bool rotate_log_file(void);
 static bool upload_to_cloud(const char* filename);
-static uint32_t get_current_ms(void);
 
 /* Initialize data logger */
 bool data_logger_init(void) {
@@ -67,8 +66,8 @@ bool log_sensor_data(const sensor_data_t* data) {
     return true;
 }
 
-/* Sync data to cloud */
-bool sync_to_cloud(void) {
+/* Sync data to cloud (data logger) */
+bool data_logger_sync(void) {
     uint32_t current_time = get_current_ms();
     
     // Check if it's time to sync
@@ -147,9 +146,3 @@ static bool upload_to_cloud(const char* filename) {
     return true;
 }
 
-/* Get current time in milliseconds */
-static uint32_t get_current_ms(void) {
-    struct timespec ts;
-    clock_gettime(CLOCK_MONOTONIC, &ts);
-    return (uint32_t)(ts.tv_sec * 1000 + ts.tv_nsec / 1000000);
-}

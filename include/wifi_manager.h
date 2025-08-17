@@ -2,6 +2,7 @@
 #define WIFI_MANAGER_H
 
 #include <stdbool.h>
+#include <stdint.h>
 
 /* WiFi Status */
 typedef enum {
@@ -13,35 +14,15 @@ typedef enum {
 
 /* Function Prototypes */
 
-/**
- * Initialize the WiFi module
- * @return true if initialization successful, false otherwise
- */
 bool wifi_init(void);
-
-/**
- * Connect to a WiFi network
- * @param ssid Network SSID
- * @param password Network password
- * @return true if connection successful, false otherwise
- */
 bool wifi_connect(const char* ssid, const char* password);
-
-/**
- * Disconnect from current WiFi network
- */
 void wifi_disconnect(void);
-
-/**
- * Get current WiFi connection status
- * @return Current WiFi status
- */
 wifi_status_t wifi_get_status(void);
-
-/**
- * Update WiFi connection state
- * @return true if connected, false otherwise
- */
 bool wifi_update(void);
+
+/* Additional helpers */
+bool wifi_set_credentials(const char* ssid, const char* password);
+bool wifi_is_connected(void);
+int8_t wifi_get_signal_strength(void);
 
 #endif /* WIFI_MANAGER_H */
